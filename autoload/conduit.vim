@@ -1615,13 +1615,14 @@ def OpenFilesScp(conn: Connection, op: string, abs_paths: list<string>, targets:
 		if remote_bufnr <= 0 | continue | endif
 		SetRemoteBufferMetadata(remote_bufnr, conn, abs_paths[i])
 
-		# Setup autocommands for hooking into and resetting netrw's scp
-		# variables on write
+		# Bind hooks to the target: argadd and read handlers can leave another
+		# buffer current. Replace old hooks when the target is opened again.
 		setbufvar(remote_bufnr, "scp_cmd", scp_cmd)
 		setbufvar(remote_bufnr, "netrw_scp_cmd_before", netrw_scp_cmd_before)
 		augroup ConduitUpdateNetrwControlPath
-			autocmd BufWritePre <buffer> g:netrw_scp_cmd = b:scp_cmd
-			autocmd BufWritePost <buffer> g:netrw_scp_cmd = b:netrw_scp_cmd_before
+			execute $'autocmd! * <buffer={remote_bufnr}>'
+			execute $'autocmd BufWritePre <buffer={remote_bufnr}> g:netrw_scp_cmd = b:scp_cmd'
+			execute $'autocmd BufWritePost <buffer={remote_bufnr}> g:netrw_scp_cmd = b:netrw_scp_cmd_before'
 		augroup END
 	endfor
 enddef
@@ -1666,17 +1667,18 @@ def OpenFilesRsync(conn: Connection, op: string, abs_paths: list<string>, target
 		if remote_bufnr <= 0 | continue | endif
 		SetRemoteBufferMetadata(remote_bufnr, conn, abs_paths[i])
 
-		# Setup autocommands for hooking into and resetting netrw's rsync
-		# variables on write
+		# Bind hooks to the target: argadd and read handlers can leave another
+		# buffer current. Replace old hooks when the target is opened again.
 		setbufvar(remote_bufnr, "rsync_cmd", rsync_cmd)
 		setbufvar(remote_bufnr, "netrw_rsync_cmd_before", netrw_rsync_cmd_before)
 		setbufvar(remote_bufnr, "rsync_sep", rsync_sep)
 		setbufvar(remote_bufnr, "netrw_rsync_sep_before", netrw_rsync_sep_before)
 		augroup ConduitUpdateNetrwControlPath
-			autocmd BufWritePre <buffer> g:netrw_rsync_cmd = b:rsync_cmd
-			autocmd BufWritePost <buffer> g:netrw_rsync_cmd = b:netrw_rsync_cmd_before
-			autocmd BufWritePre <buffer> g:netrw_rsync_sep = b:rsync_sep
-			autocmd BufWritePost <buffer> g:netrw_rsync_sep = b:netrw_rsync_sep_before
+			execute $'autocmd! * <buffer={remote_bufnr}>'
+			execute $'autocmd BufWritePre <buffer={remote_bufnr}> g:netrw_rsync_cmd = b:rsync_cmd'
+			execute $'autocmd BufWritePost <buffer={remote_bufnr}> g:netrw_rsync_cmd = b:netrw_rsync_cmd_before'
+			execute $'autocmd BufWritePre <buffer={remote_bufnr}> g:netrw_rsync_sep = b:rsync_sep'
+			execute $'autocmd BufWritePost <buffer={remote_bufnr}> g:netrw_rsync_sep = b:netrw_rsync_sep_before'
 		augroup END
 	endfor
 enddef
