@@ -7,12 +7,25 @@ let $CONDUIT_TEST_RSYNC = tempname()
 let $CONDUIT_TEST_SCP = tempname()
 runtime plugin/conduit.vim
 
-Conduit!
+C!
 call assert_match('No previous Conduit command', execute('messages'))
 messages clear
-Conduit
+C
 call assert_match('Usage: Conduit', execute('messages'))
 messages clear
+
+" Both command names offer the same completion, including after modifiers/bars.
+for suffix in [' ', '! ', ' op', ' open ++nod', ' stop ',
+	\ ' notifications ', ' run ++cw', ' source ++nam']
+	for prefix in ['', 'tab ', 'echo 1 | ']
+		call assert_equal(
+			\ getcompletion(prefix . 'Conduit' . suffix, 'cmdline'),
+			\ getcompletion(prefix . 'C' . suffix, 'cmdline'),
+			\ prefix . 'C' . suffix)
+	endfor
+endfor
+call assert_true(index(getcompletion('C ', 'cmdline'), 'open') >= 0)
+call assert_equal(['get', 'put', 'run', '*'], getcompletion('C stop ', 'cmdline'))
 
 let conduit_source = join(readfile('autoload/conduit.vim'), "\n")
 call assert_match('"arg", "args"', conduit_source)
@@ -373,7 +386,7 @@ call assert_equal(1, len(filter(getwininfo(), {_, win -> win.quickfix})))
 cclose
 let g:conduit_run_auto_open_quickfix = v:false
 
-Conduit run testhost printf x \| sed s/x/y/
+C run testhost printf x \| sed s/x/y/
 sleep 500m
 let pipeline_qf = getqflist({'items': 0, 'context': 0})
 call assert_equal(0, pipeline_qf.context.exit_code)
@@ -501,29 +514,33 @@ call assert_equal([], readfile($CONDUIT_TEST_RSYNC))
 " Empty bang repeats an open without treating the replay bang as ++curwin.
 Conduit run ++cwd=/tmp testhost echo repeat.c:3:1: error: replay
 sleep 500m
-Conduit!
+C!
 sleep 500m
 call assert_equal(0, getqflist({'context': 0}).context.exit_code)
 call assert_equal('repeat.c', getqflist()[0].module)
 call assert_equal(3, getqflist()[0].lnum)
 
 let repeat_windows = winnr('$')
-Conduit open ++nodeploy testhost | Conduit!
+C open ++nodeploy testhost | Conduit!
 sleep 500m
 call assert_equal(repeat_windows + 2, winnr('$'))
 let repeat_tabs = tabpagenr('$')
-tab Conduit!
+tab C!
 sleep 500m
 call assert_equal(repeat_tabs + 1, tabpagenr('$'))
+let repeat_windows = winnr('$')
 Conduit!
 sleep 500m
-call assert_equal(repeat_tabs + 2, tabpagenr('$'))
-vert Conduit!
+" An unmodified repeat does not reuse the preceding :tab modifier.
+call assert_equal(repeat_tabs + 1, tabpagenr('$'))
+call assert_equal(repeat_windows + 1, winnr('$'))
+let repeat_windows = winnr('$')
+vert C!
 sleep 500m
-call assert_equal(2, winnr('$'))
+call assert_equal(repeat_windows + 1, winnr('$'))
 call assert_equal(&columns, winwidth(0) + winwidth(winnr('#')) + 1)
 let repeat_windows = winnr('$')
-Conduit! open ++nodeploy testhost
+C! open ++nodeploy testhost
 sleep 500m
 Conduit
 Conduit!
