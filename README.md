@@ -64,6 +64,10 @@ Then, read the docs:
 `:Conduit` is the general Vim command interface. It always takes an `op`, like
 `:Conduit op`.
 
+Use `:C` and `:C!` as shorthands for `:Conduit` and `:Conduit!`. They accept
+the same arguments, modifiers, and completion; an empty `:C!` repeats the last
+command issued through either name.
+
 ```vim
 " Start an interactive SSH terminal and deploy lvim/vim aliases
 :Conduit open user@example.com
