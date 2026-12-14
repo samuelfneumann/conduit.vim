@@ -4114,12 +4114,12 @@ export def ConduitCompl(ArgLead: string, CmdLine: string, CursorPos: number): li
 			# Remove initial modifier from the Conduit command
 			parts = parts[1 : ]
 		endif
-		cmd = parts[1]
+		cmd = len(parts) > 1 ? parts[1] : ''
 	endif
 
     # Completing the sub-command (e.g., "Conduit op")
 	const mods = '\(' .. modifiers->join('\|') .. '\)\? \?'
-    if current_cmd =~ $'^{mods}Conduit!\? \+\S*$'
+    if current_cmd =~ $'^{mods}C\%(onduit\)\?!\? \+\S*$'
         var options = ["open", "run", "exit", "deploy", "disconnect", "source", "notifications", "stop", "socket"]
 		if empty(ArgLead) | return options | endif
         return matchfuzzy(options, ArgLead)
@@ -4218,7 +4218,7 @@ export def ConduitCompl(ArgLead: string, CmdLine: string, CursorPos: number): li
 		return matchfuzzy(suggestions, ArgLead)
 
     # Completing the second argument for the other sub-commands.
-	elseif current_cmd =~ $'^{mods}Conduit!\? \+\S\+ \+\S*$'
+	elseif current_cmd =~ $'^{mods}C\%(onduit\)\?!\? \+\S\+ \+\S*$'
         if len(parts) >= 2
 			if cmd ==# "stop"
 				return ["get", "put", "run", "*"]
@@ -4230,7 +4230,7 @@ export def ConduitCompl(ArgLead: string, CmdLine: string, CursorPos: number): li
         endif
 
 	# Completing the third argument (e.g., "Conduit stop put myho")
-    elseif current_cmd =~ $'^{mods}Conduit!\? \+\S\+ \+\S\+ \+\S*$' 
+    elseif current_cmd =~ $'^{mods}C\%(onduit\)\?!\? \+\S\+ \+\S\+ \+\S*$'
 		if cmd ==# "stop" # `Conduit stop put host`
 			const prefix = "Conduit" .. ToTitleCase(cmd)
 			const host = len(parts) >= 4 ? parts[3] : ""
@@ -4238,7 +4238,7 @@ export def ConduitCompl(ArgLead: string, CmdLine: string, CursorPos: number): li
 		endif
 
 	# Completing the fourth argument (e.g., "Conduit stop get myhost iden")
-    elseif current_cmd =~ $'^{mods}Conduit!\? \+\S\+ \+\S\+ \+\S\+ \+\S*$' 
+    elseif current_cmd =~ $'^{mods}C\%(onduit\)\?!\? \+\S\+ \+\S\+ \+\S\+ \+\S*$'
 		if cmd ==# "stop"
 			# First, check if there are any active hosts
 			const prefix = "Conduit" .. ToTitleCase(cmd)

@@ -45,6 +45,12 @@ If `g:conduit_overwrite_vim` is set (default), `vim` is aliased to `lvim`. Use
 	Reports an error if no previous command exists. An empty :Conduit
 	without a bang reports usage and does not change the saved command.
 
+:C {subcommand} ...                                         *:C*
+:C!                                                        *:C!*
+        Shorthands for :Conduit and :Conduit!, with the same arguments,
+        modifiers, and completion. An empty :C! repeats the last command
+        issued through either name.
+
 Subcommands:
 
 :Conduit open [+SHORTOPT ...] [++LONGOPT ...] [++] [user@]host[:port]

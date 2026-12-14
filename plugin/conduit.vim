@@ -44,6 +44,16 @@ command! -bang -bar -nargs=* -complete=customlist,conduit.ConduitCompl Conduit {
 	)
 }
 
+command! -bang -bar -nargs=* -complete=customlist,conduit.ConduitCompl C {
+	conduit.ConduitDispatch(
+		false,
+		!empty(expand("<bang>")),
+		<q-mods>,
+		<q-args>,
+		[<f-args>],
+	)
+}
+
 command! -bang -bar -nargs=+ -complete=customlist,conduit.ConduitHostAndOptionCompl ConduitOpen {
 	EchoDeprecated(":ConduitOpen is deprecated and will be removed in a future version of Conduit. Use `:Conduit open`") 
 	conduit.ConduitOpenCmd(false, !empty(expand("<bang>")), <q-mods>, <q-args>)
