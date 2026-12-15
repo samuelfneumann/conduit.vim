@@ -62,6 +62,8 @@ Subcommands:
         a space-separated value.
 
         SSH options have both forms:
+	    `+A` / `++forwardagent`
+	    `+a` / `++noforwardagent`
 	    `+B` / `++bindinterface`
 	    `+b` / `++bindaddress`
 	    `+c` / `++cipher`
@@ -82,6 +84,37 @@ Subcommands:
         For example, `+p 2222` and `++port 2222` are equivalent, as are
         `+J user@bastion` and `++proxyjump user@bastion`. See
         |conduit-forwarding| for how forwarding options are scoped.
+
+	Ssh forwarding flags are given special treatment: `+L`, `+R`, and `+D
+	and `+w` are only applied to the one new SSH session your 
+	`:Conduit open/deploy` call creates (the interactive terminal, or the
+	deploy-only background tunnel), not to the shared ControlMaster's own
+	setup, connectivity checks, or `scp`/`rsync` file transfers. This is
+	deliberate:
+
+	    - The ControlMaster stays a plain, reusable connection, so opening
+		a tunnel once doesn't leave it dangling on every future command
+		for that connection. Forwarding options do not affect either a
+		configured ControlPath or Conduit's fallback ControlPath; the
+		fallback remains keyed by the non-forwarding SSH options so
+		different forwards reuse the same authenticated master.
+	    - Each `:Conduit open/deploy` call can carry its own distinct
+		forward without conflicting with another session's, since ssh
+		multiplexes them as independent sessions on top of the same
+		authenticated master:
+	    - `scp` doesn't understand `-L`/`-R` the way ssh does (`-R` means
+	    something else entirely for scp), so file transfers never see
+	    these flags.
+
+	`+w` requests tunnel-device forwarding and receives the same
+	session-only scoping as the port-forwarding flags. On the other hand,
+	`+A`/`++forwardagent` works very differently from port forwarding. It
+	does apply to the shared ControlMaster. If the ControlMaster were
+	started without it, future connections with `+A`/`++forwardagent` that
+	were routed through the shared ControlMaster would silently drop the
+	agent forward. Similarly to other ssh options, `+A`/`++forwardagent`
+	is considered a deliberate choice about the lifecycle of the shared
+	master connection.
 
         Vim terminal options currently use long form:
 	    `++curwin`
