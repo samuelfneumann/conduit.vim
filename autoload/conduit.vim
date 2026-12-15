@@ -645,6 +645,8 @@ endclass
 
 # List of all Conduit SSH options
 const ssh_option_specs: list<SshOption> = [
+	SshOption.new('A', 'forwardagent', false, false),
+	SshOption.new('a', 'noforwardagent', false, false),
 	SshOption.new('B', 'bindinterface'),
 	SshOption.new('b', 'bindaddress'),
 	SshOption.new('c', 'cipher'),
@@ -4073,8 +4075,9 @@ export def ConduitOptsCompl(ArgLead: string, CmdLine: string, CursorPos: number)
 	)
 
 	var short_opts = copy(options)
-		->filter((_, spec) => spec.takes_value)
-		->map((_, spec) => spec.ShortName() .. '=')
+		->filter((_, spec) => !empty(spec.ShortName()))
+		->map((_, spec) => spec.ShortName() .. (spec.takes_value ? '=' : ''))
+
 	var long_opts = options
 		->mapnew((_, spec) => spec.long .. (spec.takes_value ? '=' : ''))
 

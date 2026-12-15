@@ -245,7 +245,7 @@ as a separate profile, keyed like `user@host:22-1a2b3c4d5e6f`. Use that key for
 `:Conduit exit`, `:Conduit disconnect`, `:Conduit source`, `:Conduit stop`,
 etc.
 
-#### Forwarding flags (`+L`/`+R`/`+D`/`+w`)
+#### Forwarding flags (`+L`/`+R`/`+D`/`+w`/`+A`)
 
 Most `+` SSH options (like `+J`, `+i`, `+p`) are threaded through every SSH
 call Conduit makes for a connection — the shared ControlMaster, the reverse
@@ -275,6 +275,14 @@ transfers. This is deliberate:
 
 `+w` requests tunnel-device forwarding and receives the same session-only
 scoping as the port-forwarding flags.
+
+On the other hand, `+A`/`++forwardagent` works very differently from port
+forwarding. This option does apply to the shared ControlMaster. If the
+ControlMaster were started without it, future connections with
+`+A`/`++forwardagent` that were routed through the shared ControlMaster would
+silently drop the agent forward. Similarly to other ssh options,
+`+A`/`++forwardagent` is considered a deliberate choice about the lifecycle of
+the shared master connection.
 
 OpenSSH's `-W` stdio forwarding is not supported because it disables the remote
 command and terminal that Conduit requires.
